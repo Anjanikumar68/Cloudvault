@@ -1,0 +1,21 @@
+# Dependencies
+node_modules/
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Build & coverage outputs
+dist/
+coverage/
+
+# Runtime uploads and logs
+uploads/
+storage/
+logs
+logs/
+*.log
+
+# OS / Editor artifacts
+.DS_Store
