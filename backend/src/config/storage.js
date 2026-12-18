@@ -36,4 +36,10 @@ export const storageConfig = {
   },
   maxFilesPerUpload: 10,
   allowedExtensionMimes: ALLOWED_EXTENSION_MIMES,
+  s3: {
+    region: env.awsRegion,
+    bucket: env.awsS3Bucket,
+    accessKeyId: env.awsAccessKeyId,
+    secretAccessKey: env.awsSecretAccessKey,
+  },
 };

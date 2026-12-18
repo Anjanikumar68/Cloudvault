@@ -30,8 +30,11 @@ function fileFilter(_req, file, cb) {
   }
 }
 
+const multerStorage =
+  storageConfig.provider === 's3' ? multer.memoryStorage() : diskStorage;
+
 const multerUpload = multer({
-  storage: diskStorage,
+  storage: multerStorage,
   fileFilter,
   limits: {
     fileSize: storageConfig.maxFileSizeBytes,
@@ -51,7 +54,39 @@ export function uploadMiddleware(req, res, next) {
 
   handler(req, res, async (err) => {
     if (!err) {
-      return next();
+      if (storageConfig.provider !== 's3') {
+        return next();
+      }
+
+      const incomingFiles = [
+        ...(req.files?.files || []),
+        ...(req.files?.file || []),
+      ];
+      const uploadedS3Keys = [];
+
+      try {
+        for (const file of incomingFiles) {
+          const { extension, mimeType } = validateExtensionAndMime(
+            file.originalname,
+            file.mimetype
+          );
+          const storageKey = storageProvider.generateStorageKey(extension);
+          await storageProvider.uploadFile({
+            storageKey,
+            buffer: file.buffer,
+            mimeType,
+          });
+          uploadedS3Keys.push(storageKey);
+          file.filename = storageKey;
+          delete file.buffer;
+        }
+        return next();
+      } catch (uploadError) {
+        await Promise.allSettled(
+          uploadedS3Keys.map((key) => storageProvider.deleteFile(key))
+        );
+        return next(uploadError);
+      }
     }
 
     const partialFiles = [
