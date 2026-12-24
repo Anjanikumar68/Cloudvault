@@ -12,7 +12,7 @@ coverage/
 
 # Runtime uploads and logs
 uploads/
-storage/
+backend/storage/
 logs
 logs/
 *.log
